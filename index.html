@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Video Review</title>
+<style>
+  body { font-family: sans-serif; max-width: 720px; margin: 24px auto; padding: 0 16px; }
+  video { width: 100%; margin: 12px 0; background: #000; }
+  form { display: flex; gap: 8px; }
+  #text { flex: 1; }
+  input, button { padding: 8px; }
+  li { margin: 8px 0; }
+  li button { margin-right: 8px; }
+</style>
+</head>
+<body>
+<h1>Video Review</h1>
+<input type="file" id="file" accept="video/*">
+<video id="video" controls></video>
+<form id="form">
+  <input id="text" placeholder="Comment at the current time" required>
+  <button>Add</button>
+</form>
+<ul id="list"></ul>
+
+<script>
+const $ = id => document.getElementById(id);
+let comments = [];
+
+$('file').addEventListener('change', () => {
+  const file = $('file').files[0];
+  if (!file) return;
+  URL.revokeObjectURL($('video').src);
+  $('video').src = URL.createObjectURL(file);
+  comments = [];
+  render();
+});
+
+$('form').addEventListener('submit', event => {
+  event.preventDefault();
+  const text = $('text').value.trim();
+  if (!$('video').src || !text) return;
+  comments.push({ time: $('video').currentTime, text });
+  comments.sort((a, b) => a.time - b.time);
+  $('text').value = '';
+  render();
+});
+
+function format(seconds) {
+  const m = Math.floor(seconds / 60);
+  const s = String(Math.floor(seconds % 60)).padStart(2, '0');
+  return `${m}:${s}`;
+}
+
+function render() {
+  $('list').replaceChildren(...comments.map(comment => {
+    const item = document.createElement('li');
+    const jump = document.createElement('button');
+    jump.textContent = format(comment.time);
+    jump.onclick = () => { $('video').currentTime = comment.time; };
+    item.append(jump, comment.text);
+    return item;
+  }));
+}
+</script>
+</body>
+</html>
